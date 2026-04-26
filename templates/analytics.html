@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+    <div>
+        <h2>Analytics</h2>
+        <p>Hourly state distribution across all connected systems.</p>
+    </div>
+</section>
+
+<section class="card-grid three-columns">
+    <article class="card stat-card">
+        <h3>Focus Hours</h3>
+        <p class="big-number">{{ analytics.state_counts.Focus }}</p>
+    </article>
+    <article class="card stat-card">
+        <h3>Stress Hours</h3>
+        <p class="big-number">{{ analytics.state_counts.Stress }}</p>
+    </article>
+    <article class="card stat-card">
+        <h3>Fatigue Hours</h3>
+        <p class="big-number">{{ analytics.state_counts.Fatigue }}</p>
+    </article>
+</section>
+
+<section class="card-grid two-columns">
+    <article class="card">
+        <h3>State Distribution</h3>
+        <canvas id="distribution-chart"></canvas>
+    </article>
+    <article class="card">
+        <h3>Hourly Timeline</h3>
+        <canvas id="timeline-chart"></canvas>
+    </article>
+</section>
+
+<script id="analytics-data" type="application/json">{{ analytics | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const analyticsData = JSON.parse(document.getElementById("analytics-data").textContent);
+
+new Chart(document.getElementById("distribution-chart"), {
+    type: "doughnut",
+    data: {
+        labels: ["Focus", "Stress", "Fatigue"],
+        datasets: [{
+            data: [
+                analyticsData.state_counts.Focus,
+                analyticsData.state_counts.Stress,
+                analyticsData.state_counts.Fatigue
+            ],
+            backgroundColor: ["#2e9f5d", "#d95252", "#d48b32"]
+        }]
+    },
+    options: {
+        plugins: {
+            legend: {
+                labels: { color: "#d7d7e0" }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById("timeline-chart"), {
+    type: "line",
+    data: {
+        labels: analyticsData.timeline.map((item) => item.hour_bucket),
+        datasets: [
+            {
+                label: "Focus",
+                data: analyticsData.timeline.map((item) => item.focus_total),
+                borderColor: "#2e9f5d",
+                tension: 0.2
+            },
+            {
+                label: "Stress",
+                data: analyticsData.timeline.map((item) => item.stress_total),
+                borderColor: "#d95252",
+                tension: 0.2
+            },
+            {
+                label: "Fatigue",
+                data: analyticsData.timeline.map((item) => item.fatigue_total),
+                borderColor: "#d48b32",
+                tension: 0.2
+            }
+        ]
+    },
+    options: {
+        scales: {
+            x: {
+                ticks: { color: "#d7d7e0" }
+            },
+            y: {
+                ticks: { color: "#d7d7e0" }
+            }
+        },
+        plugins: {
+            legend: {
+                labels: { color: "#d7d7e0" }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

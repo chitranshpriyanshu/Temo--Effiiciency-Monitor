@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="login-wrap">
+    <form class="login-card" method="post">
+        <h2>Admin Login</h2>
+        <p class="muted">Sign in on the admin system to view live analysis.</p>
+
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" id="username" name="username" type="text" autocomplete="username" required>
+
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button class="primary-button" type="submit">Sign In</button>
+    </form>
+</section>
+{% endblock %}

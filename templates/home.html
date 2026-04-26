@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section-header">
+    <div>
+        <h2>Connected Systems</h2>
+        <p>Live status updates refresh automatically without reloading the page.</p>
+    </div>
+    <div class="refresh-note">Refresh interval: 8 seconds</div>
+</section>
+
+<div id="systems-grid" class="card-grid"></div>
+
+<script id="initial-systems" type="application/json">{{ systems | tojson }}</script>
+<script>
+const initialSystems = JSON.parse(document.getElementById("initial-systems").textContent);
+const systemsGrid = document.getElementById("systems-grid");
+
+function stateClass(state) {
+    return `status-${String(state).toLowerCase()}`;
+}
+
+function renderSystems(systems) {
+    if (!systems.length) {
+        systemsGrid.innerHTML = `
+            <div class="empty-card">
+                <h3>No systems connected yet</h3>
+                <p>Start an agent and the dashboard will show it here.</p>
+            </div>
+        `;
+        return;
+    }
+
+    systemsGrid.innerHTML = systems.map((system) => `
+        <article class="card">
+            <div class="card-row">
+                <h3>${system.computer_id}</h3>
+                <span class="state-pill ${stateClass(system.state)}">
+                    <span class="indicator"></span>${system.state}
+                </span>
+            </div>
+            <p class="muted">Last updated: ${system.last_updated}</p>
+            <p class="score">Productivity Score: ${system.productivity_score}%</p>
+            <p class="muted">Samples this hour: ${system.sample_count}</p>
+            <a class="detail-link" href="/computer/${encodeURIComponent(system.computer_id)}">Open details</a>
+        </article>
+    `).join("");
+}
+
+async function refreshSystems() {
+    try {
+        const response = await fetch("/api/systems");
+        if (!response.ok) {
+            return;
+        }
+        const systems = await response.json();
+        renderSystems(systems);
+    } catch (error) {
+        console.error("Failed to refresh systems", error);
+    }
+}
+
+renderSystems(initialSystems);
+setInterval(refreshSystems, 8000);
+</script>
+{% endblock %}

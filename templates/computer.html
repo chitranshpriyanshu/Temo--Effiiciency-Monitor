@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if not detail %}
+<section class="empty-card">
+    <h2>{{ computer_id }}</h2>
+    <p>No hourly data is available for this system yet.</p>
+</section>
+{% else %}
+<section class="section-header">
+    <div>
+        <h2>{{ detail.computer_id }}</h2>
+        <p>Hourly view of detected states and aggregation counts.</p>
+    </div>
+    <div class="state-pill status-{{ detail.current_state | lower }}">
+        <span class="indicator"></span>{{ detail.current_state }}
+    </div>
+</section>
+
+<section class="card-grid two-columns">
+    <article class="card">
+        <h3>Current Status</h3>
+        <p class="muted">Last updated: {{ detail.last_updated }}</p>
+        <p class="score">Productivity Score: {{ detail.productivity_score }}%</p>
+    </article>
+    <article class="card">
+        <h3>Hourly Heatmap</h3>
+        <p class="muted">Each block represents one hour.</p>
+        <div class="heatmap">
+            {% for hour in detail.heatmap_hours %}
+            <div
+                class="heatmap-cell status-{{ hour.state | lower }}"
+                title="{{ hour.hour_bucket }} - {{ hour.state }}"
+            ></div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="table-card">
+    <div class="card-row">
+        <h3>Hourly Logs</h3>
+        <p class="muted">Most recent hours first.</p>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Hour</th>
+                <th>State</th>
+                <th>Samples</th>
+                <th>Focus</th>
+                <th>Stress</th>
+                <th>Fatigue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in detail.logs %}
+            <tr>
+                <td>{{ row.hour_bucket }}</td>
+                <td>
+                    <span class="state-pill status-{{ row.state | lower }}">
+                        <span class="indicator"></span>{{ row.state }}
+                    </span>
+                </td>
+                <td>{{ row.sample_count }}</td>
+                <td>{{ row.focus_count }}</td>
+                <td>{{ row.stress_count }}</td>
+                <td>{{ row.fatigue_count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% endblock %}
